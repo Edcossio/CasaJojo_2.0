@@ -1,0 +1,49 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Construcción y Gradle
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+build/
+.gradle/
+app/build/
+main/build/
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+.navigation/
+captures/
+*.iml
+*.ipr
+*.iws
+.externalNativeBuild/
+.cxx/
+
+# Archivos del Sistema Operativo
+.DS_Store
+Thumbs.db
+
+# Keystore y Seguridad (NUNCA subir claves o contraseñas)
+*.jks
+*.keystore
+keystore.properties
