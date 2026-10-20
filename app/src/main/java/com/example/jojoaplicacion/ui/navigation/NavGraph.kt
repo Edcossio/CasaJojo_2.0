@@ -24,7 +24,7 @@ private fun NavHostController.irATabOperador(ruta: String) {
     }
 }
 
-/** Si la sesión de operador no está activa, redirige al login (sin pelear con una salida voluntaria). */
+/** Si la sesión de operador no está activa, redirige al login */
 @Composable
 private fun GuardiaOperador(
     sesionActiva: Boolean,
@@ -60,7 +60,7 @@ fun AppNavGraph(
 ) {
     val sesionActiva by operadorViewModel.sesionActiva.collectAsState()
 
-    // Toque en una notificación: abre el ticket del pedido.
+    // Toque en una notificacion abre el pedido.
     LaunchedEffect(pedidoAbrir) {
         if (pedidoAbrir != null) {
             navController.navigate("ticket/$pedidoAbrir") { launchSingleTop = true }

@@ -5,7 +5,7 @@ import android.content.Context
 import java.util.Calendar
 import java.util.Locale
 
-/** Recurso nativo #1: selector de hora de Android. Entrega "HH:mm". */
+/** selector de hora de Android. Entrega "HH:mm". */
 fun mostrarSelectorHora(context: Context, horaInicial: String, onHoraSeleccionada: (String) -> Unit) {
     val partes = horaInicial.split(":")
     val ahora = Calendar.getInstance()

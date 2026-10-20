@@ -94,7 +94,7 @@ fun ArmaTuMenuScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Cabecera superior
+            // Cabecera
             Column {
                 Text(
                     text = "LA CASA JOJO",

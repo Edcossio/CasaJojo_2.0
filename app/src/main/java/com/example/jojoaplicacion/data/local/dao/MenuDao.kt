@@ -36,7 +36,7 @@ abstract class MenuDao {
     @Query("DELETE FROM menus WHERE idMenu = :id")
     abstract suspend fun borrar(id: Long): Int
 
-    /** Sin FK en SQLite (ALTER no permite agregarla), así que desvinculamos a mano dentro de la misma transacción. */
+    /** Sin FK en SQLite (así que desvinculamos a mano dentro de la misma transacción.) */
     @Transaction
     open suspend fun eliminar(id: Long): Boolean {
         desvincularProductos(id)

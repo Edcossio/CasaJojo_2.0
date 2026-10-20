@@ -3,7 +3,7 @@ package com.example.jojoaplicacion.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** Tipo de menú: fija el precio del combo y qué lleva (composición configurable por el operador). */
+/** Tipo de menú: fija el precio del combo y que lleva */
 @Entity(tableName = "menus")
 data class MenuEntity(
     @PrimaryKey(autoGenerate = true) val idMenu: Long = 0,

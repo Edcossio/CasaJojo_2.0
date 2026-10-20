@@ -5,8 +5,7 @@ import com.example.jojoaplicacion.data.local.entity.ProductoEntity
 import com.example.jojoaplicacion.model.CategoriaProducto.*
 
 /**
- * Catálogo inicial (datos FICTICIOS, RNF-07).
- * `precio` de cada producto = precio individual (a la carta); el combo lo define el tipo de menú.
+ * el combo lo define el tipo de menú. junto con el precio
  * Los precios individuales son placeholders hasta definirlos con el cliente.
  */
 object CatalogoSemilla {

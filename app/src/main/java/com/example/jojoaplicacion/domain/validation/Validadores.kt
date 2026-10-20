@@ -3,7 +3,7 @@ package com.example.jojoaplicacion.domain.validation
 import com.example.jojoaplicacion.model.CategoriaProducto
 import com.example.jojoaplicacion.model.Menu
 
-/** Reglas puras de negocio: sin Android ni Compose, testeables en JVM (IE 2.2.1). */
+/** Reglas de negocio*/
 
 
 object MenuValidator {

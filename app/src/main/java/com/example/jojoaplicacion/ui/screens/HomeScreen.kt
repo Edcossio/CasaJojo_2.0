@@ -135,7 +135,7 @@ fun HomeScreen(
                         )
                     ) {
                         item {
-                            // Cabecera superior
+                            // Cabecera
                             Text(
                                 text = "LA CASA JOJO",
                                 color = JojoPaleta.Naranja,
@@ -184,7 +184,7 @@ fun HomeScreen(
                                 }
                             }
 
-                            // Subtítulo de sección
+                            // Subtitulo de sección
                             Text(
                                 text = if (t == 0) "Menú del día" else "Catálogo individual",
                                 fontSize = 20.sp,
@@ -230,7 +230,7 @@ fun HomeScreen(
                                     )
                                 }
                             } else {
-                                // A la carta: un título separador por categoría
+                                // A la carta
                                 CategoriaProducto.entries.forEach { categoria ->
                                     val delGrupo = visibles.filter { it.categoria == categoria }
                                     if (delGrupo.isNotEmpty()) {
@@ -278,7 +278,6 @@ private fun TarjetaPlato(
     onClick: () -> Unit
 ) {
     val forma = RoundedCornerShape(16.dp)
-    // En "Arma tu menú" manda el menú (precio y disponibilidad); en "A la carta", el precio individual.
     val menuAplicado = if (esCarta) null else menu
     val disponible = producto.disponible && (menuAplicado?.disponible ?: true)
     val precio = menuAplicado?.precio ?: producto.precio

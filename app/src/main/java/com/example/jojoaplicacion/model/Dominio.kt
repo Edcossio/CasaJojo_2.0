@@ -35,7 +35,7 @@ data class ItemComanda(
     val cantidad: Int = 1,
     val precioUnitario: Int,
     val productoIds: List<Long> = emptyList(),
-    /** null = compra a la carta; distinto de null = combo armado con ese tipo de menú. */
+    /** null = compra a la carta es distinto del null = combo armado con ese tipo de menú. */
     val menuId: Long? = null
 ) {
     val subtotal: Int get() = cantidad * precioUnitario

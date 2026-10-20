@@ -39,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-/** Tokens de color unicos de la app (tema claro, wireframe de alta fidelidad). */
+/** Tokens de color unicos  */
 object JojoPaleta {
     // Superficies
     val Fondo = Color(0xFFFFF7F0)
@@ -71,7 +71,7 @@ object JojoPaleta {
     val Teal = Color(0xFF0F6B5A)
 }
 
-/** Colores comunes de OutlinedTextField (evita repetir el bloque en cada pantalla). */
+/** Colores comunes de OutlinedTextField  */
 @Composable
 fun coloresCampoJojo(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedTextColor = JojoPaleta.TextoPrincipal,
@@ -83,7 +83,7 @@ fun coloresCampoJojo(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     cursorColor = JojoPaleta.Naranja
 )
 
-/** Botón principal con animación de presión (feedback, IE 2.2.2). */
+/** Botón principal con animación de presión */
 @Composable
 fun BotonPrincipal(
     texto: String,
@@ -120,7 +120,7 @@ fun BotonPrincipal(
     }
 }
 
-/** Botón secundario (outlined) del wireframe: "Volver al menú", "Cancelar", "Marcar pagado". */
+/** Botón secundario "Volver al menú", "Cancelar", "Marcar pagado". */
 @Composable
 fun BotonSecundario(
     texto: String,
@@ -145,7 +145,7 @@ fun BotonSecundario(
     }
 }
 
-/** Mensaje de error con ícono; aparece y desaparece con animación. */
+/** Mensaje de error con ícono, aparece y desaparece con animación. */
 @Composable
 fun ErrorTexto(mensaje: String?) {
     AnimatedVisibility(visible = mensaje != null) {

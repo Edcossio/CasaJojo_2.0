@@ -27,7 +27,7 @@ private val JojoLightColors = lightColorScheme(
     onError = Color.White
 )
 
-/** La identidad de la app es clara (wireframe alta fidelidad): no depende del modo del teléfono. */
+/** La identidad de la app */
 @Composable
 fun JojoAplicacionTheme(content: @Composable () -> Unit) {
     MaterialTheme(
