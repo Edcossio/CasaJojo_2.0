@@ -116,6 +116,12 @@ class OperadorViewModel(
 
     fun salir() = sesion.cerrar()
 
+    // ---------- Catálogo y Cocina (RF-09 / RF-10) ----------
+    val catalogo: StateFlow<List<Producto>> = menu.observarCatalogo()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val cocina: StateFlow<List<ComandaCocina>> = pedidos.observarParaCocina()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     // ---------- Monitor de pedidos ----------
     private val _tab = MutableStateFlow<EstadoPedido?>(EstadoPedido.RECIBIDO) // null = Todas
     val tab: StateFlow<EstadoPedido?> = _tab.asStateFlow()
@@ -236,5 +242,32 @@ class OperadorViewModel(
                 fechaMillisManual = if (rango == RangoFecha.PERSONALIZADO) it.fechaMillisManual else null
             )
         }
+    }
+
+    fun cambiarTab(nuevoTab: EstadoPedido?) {
+        _tab.value = nuevoTab
+    }
+
+    fun cambiarFechaManual(fechaMillis: Long) {
+        _filtros.update {
+            it.copy(fechaMillisManual = fechaMillis, rangoFecha = RangoFecha.PERSONALIZADO)
+        }
+    }
+
+    fun cambiarFiltroId(valor: String) {
+        _filtros.update { it.copy(id = valor.filter(Char::isDigit)) }
+    }
+
+    fun cambiarMontoMin(valor: String) {
+        _filtros.update { it.copy(montoMin = valor.filter(Char::isDigit)) }
+    }
+
+    fun cambiarMontoMax(valor: String) {
+        _filtros.update { it.copy(montoMax = valor.filter(Char::isDigit)) }
+    }
+
+    fun limpiarFiltros() {
+        // Borra los textos pero mantiene el rango de fecha actual
+        _filtros.update { it.copy(id = "", montoMin = "", montoMax = "") }
     }
 }
