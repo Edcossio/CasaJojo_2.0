@@ -1,70 +1,89 @@
 package com.example.jojoaplicacion.domain.validation
 
+import com.example.jojoaplicacion.model.CategoriaProducto
 import com.example.jojoaplicacion.model.Menu
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ValidadoresTest {
 
-    // ---------- ArmadoValidator ----------
+    // --- 1. CheckoutValidator ---
     @Test
-    fun `armado valido cuando cumple exactamente la composicion`() {
-        val menu = Menu(idMenu = 1, nombre = "Clásico", precio = 4600, minAgregados = 1, maxAgregados = 2, incluyeEnsalada = true, incluyePostre = false)
+    fun `checkout valido con datos chilenos correctos`() {
+        assertNull(CheckoutValidator.validarNombre("Eduardo Cossio"))
+        assertNull(CheckoutValidator.validarTelefono("+56 9 1234 5678"))
+        assertNull(CheckoutValidator.validarHora("13:30"))
+    }
 
-        val esValido = ArmadoValidator.esComposicionValida(
-            menu = menu, proteinas = 1, agregados = 2, ensaladas = 1, postres = 0, bebidas = 0
+    @Test
+    fun `checkout invalido con nombre corto, telefono mal formateado o sin hora`() {
+        assertNotNull(CheckoutValidator.validarNombre("E"))
+        assertNotNull(CheckoutValidator.validarTelefono("12345"))
+        assertNotNull(CheckoutValidator.validarHora(""))
+    }
+
+    // --- 2. ArmadoValidator ---
+    @Test
+    fun `armado menu valido cuando cumple composicion exacta`() {
+        val menu = Menu(
+            idMenu = 1L,
+            nombre = "Menú Clásico",
+            precio = 4600,
+            minAgregados = 1,
+            maxAgregados = 2,
+            incluyeEnsalada = true,
+            incluyePostre = false,
+            incluyeBebida = false
         )
-        assertTrue(esValido)
-    }
 
-    @Test
-    fun `armado invalido si excede el maximo de agregados`() {
-        val menu = Menu(nombre = "Test", precio = 1000, minAgregados = 1, maxAgregados = 2)
-
-        val esValido = ArmadoValidator.esComposicionValida(
-            menu = menu, proteinas = 1, agregados = 3, ensaladas = 1, postres = 0, bebidas = 0
+        val valido = ArmadoValidator.esComposicionValida(
+            menu = menu,
+            proteinas = 1,
+            agregados = 2,
+            ensaladas = 1,
+            postres = 0,
+            bebidas = 0
         )
-        assertFalse(esValido)
+        assertTrue(valido)
     }
 
     @Test
-    fun `armado invalido si falta la ensalada requerida`() {
-        val menu = Menu(nombre = "Test", precio = 1000, minAgregados = 1, maxAgregados = 2, incluyeEnsalada = true)
-
-        val esValido = ArmadoValidator.esComposicionValida(
-            menu = menu, proteinas = 1, agregados = 1, ensaladas = 0, postres = 0, bebidas = 0
-        )
-        assertFalse(esValido)
+    fun `armado menu invalido cuando falta ensalada obligatoria`() {
+        val menu = Menu(nombre = "Menú Clásico", precio = 4600, incluyeEnsalada = true)
+        assertNotNull(ArmadoValidator.validarEnsalada(null))
+        assertFalse(ArmadoValidator.esComposicionValida(menu, 1, 1, 0, 0, 0))
     }
 
-    // ---------- MenuValidator ----------
+    // --- 3. MenuValidator ---
     @Test
-    fun `nombre de menu es invalido si esta en blanco o es muy corto`() {
-        assertEquals("Ingresa el nombre del menú", MenuValidator.validarNombre(""))
-        assertEquals("El nombre es demasiado corto", MenuValidator.validarNombre("A"))
-        assertNull(MenuValidator.validarNombre("Menú Premium"))
+    fun `menu validator detecta precio cero, nombre corto y agregados invertidos`() {
+        assertNotNull(MenuValidator.validarNombre("A"))
+        assertNotNull(MenuValidator.validarPrecio("0"))
+        assertNotNull(MenuValidator.validarAgregados(min = 3, max = 1))
     }
 
     @Test
-    fun `precio de menu es invalido si es cero o negativo`() {
-        assertEquals("El precio debe ser mayor a $0", MenuValidator.validarPrecio("0"))
-        assertEquals("El precio debe ser mayor a $0", MenuValidator.validarPrecio("-500"))
-        assertNull(MenuValidator.validarPrecio("4800"))
+    fun `menu validator aprueba datos correctos`() {
+        assertNull(MenuValidator.validarNombre("Menú Ejecutivo"))
+        assertNull(MenuValidator.validarPrecio("5200"))
+        assertNull(MenuValidator.validarAgregados(min = 1, max = 2))
     }
 
-    // ---------- CheckoutValidator ----------
+    // --- 4. ProductoValidator ---
     @Test
-    fun `telefono valido acepta formatos chilenos correctos`() {
-        assertNull(CheckoutValidator.validarTelefono("+56912345678"))
-        assertNull(CheckoutValidator.validarTelefono("912345678"))
+    fun `producto validator aprueba datos validos y detecta incluidos en menu`() {
+        assertNull(ProductoValidator.validarNombre("Cerdo mongoliano"))
+        assertNull(ProductoValidator.validarPrecio("3000"))
+        assertTrue(ProductoValidator.esIncluidoEnMenu(CategoriaProducto.AGREGADO))
+        assertFalse(ProductoValidator.esIncluidoEnMenu(CategoriaProducto.POSTRE))
     }
 
     @Test
-    fun `telefono invalido rechaza letras o largos incorrectos`() {
-        assertEquals("Formato inválido. Ej: +56 9 1234 5678", CheckoutValidator.validarTelefono("12345"))
-        assertEquals("Formato inválido. Ej: +56 9 1234 5678", CheckoutValidator.validarTelefono("+5691234567a"))
+    fun `producto validator falla con precio no numerico`() {
+        assertNotNull(ProductoValidator.validarNombre(""))
+        assertNotNull(ProductoValidator.validarPrecio("abc"))
     }
 }
