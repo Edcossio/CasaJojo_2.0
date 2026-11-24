@@ -1,115 +1,544 @@
-# Casa JoJo · Android nativo · EP2 DSY1105
+CasaJojo_app (com.example.jojoaplicacion)
 
-Avance académico implementado en Kotlin, Jetpack Compose y Material Design 3. **Toda esta versión opera en DEMOSTRACIÓN LOCAL**: catálogo ficticio, acceso didáctico de operador y comandas persistentes en Room en un único dispositivo. No envía pedidos reales, no procesa pagos reales ni comunica dispositivos entre sí.
+Cliente móvil nativo Android (Kotlin + Jetpack Compose) para gestión de pedidos, punto de retiro y monitor de cocina (KDS) de La Casa JoJo, integrado con backend REST en Spring Boot y persistencia local offline-first mediante Room.
 
-## Integrantes y entrega
+Integrantes: Jose Pizarro, Julian Romero, Jose Marcet y Eduardo Cossio.
 
-- Integrantes: **pendiente de completar por el equipo**. No se atribuye autoría humana ficticia al código generado con asistencia.
-- Equipo/sección/docente: pendiente de completar.
-- Repositorio público GitHub y acceso docente: pendiente; no se realizó push.
-- Tablero Trello: pendiente; ver `docs/TRELLO.md`.
-- Fecha y hora de cierre académico: **no proporcionadas**. Confirmarlas en AVA antes de publicar.
+Application ID / Package: com.example.jojoaplicacion
 
-**Regla oficial de entrega (página 3 de la pauta inspeccionada): cambios, incluso mínimos, después de la fecha de entrega y antes de la evaluación implican un 1.0 automático grupal e individual.** Congelar la entrega con etiqueta y SHA reales, detener cambios y automatizaciones durante ese período. Este README no declara que el plazo haya vencido. La entrega grupal y activación individual en AVA también son obligatorias según la pauta.
+Lenguaje / UI: Kotlin, Jetpack Compose (Material 3)
 
-## Abrir y ejecutar
+1. Arquitectura y Estructura de Paquetes
 
-1. Abrir esta carpeta `JojoAplicacion` en Android Studio con soporte para AGP 8.13 (Otter o compatible posterior).
-2. Elegir Gradle JDK **17**. No es necesario cambiar el JDK de macOS.
-3. Instalar SDK Platform **36**, Build Tools **35.0.0**, Platform Tools y una imagen de emulador API 35 o 36. Aceptar licencias oficiales.
-4. Android Studio crea `local.properties` con la ruta del SDK del equipo. No subirlo a Git.
-5. Sincronizar Gradle; ejecutar el módulo `app` en teléfono/emulador API 24 o posterior. Para permiso de notificaciones usar API 33+.
+El proyecto implementa MVVM (Model-View-ViewModel) con patrón Repository, flujo unidireccional de datos (StateFlow / Channel) e inyección manual de dependencias centralizada en AppContainer y JojoViewModelFactory.
 
-Desde la carpeta real de esta entrega en el Mac de preparación:
+app/src/main/java/com/example/jojoaplicacion/
+├── data/
+│   ├── local/
+│   │   ├── dao/                 # ComandaDao, MenuDao, ProductoDao, PerfilDao
+│   │   ├── entity/              # Entidades Room y relación ComandaConItems
+│   │   ├── AppDatabase.kt       # Base de datos Room (versión 6)
+│   │   └── Migraciones.kt       # Migraciones incrementales v2 -> v6
+│   ├── mapper/
+│   │   └── Mappers.kt           # Transformación bidireccional DTO <-> Entity <-> Domain
+│   ├── repository/
+│   │   ├── DivisaRepository.kt  # Consulta de tasa CLP -> USD (API externa)
+│   │   ├── MenuRepository.kt    # Sincronización y CRUD de productos
+│   │   ├── PedidoRepository.kt  # Ciclo de vida de comandas, monitor y cocina
+│   │   ├── PerfilRepository.kt  # Persistencia local de datos de contacto del cliente
+│   │   ├── SesionRepository.kt  # Gestión de sesión JWT y rol de operador
+│   │   └── TipoMenuRepository.kt# Gestión de configuraciones de menú/combo
+│   └── UserPreferencesRepository.kt # Jetpack DataStore (jwt_token, user_rol, modo_app)
+├── di/
+│   └── AppContainer.kt          # Contenedor de dependencias y ciclo de vida singleton
+├── domain/
+│   └── validation/
+│       └── Validadores.kt       # Reglas puras: Menu, Producto, Armado y Checkout
+├── model/
+│   ├── Dominio.kt               # Modelos de dominio, filtros y ResultadoOperacion
+│   └── Enums.kt                 # CategoriaProducto, EstadoPedido, EstadoPago, MetodoPago
+├── network/
+│   ├── ApiErrores.kt            # Mapeo de códigos HTTP (401/403/404/409/422/5xx) e IOException
+│   ├── AuthInterceptor.kt       # Inyección de header Authorization: Bearer y manejo de 401
+│   ├── CasaJojoApi.kt           # Interfaz Retrofit y DTOs de request/response
+│   └── RetrofitClient.kt        # Configuración OkHttp + GsonConverterFactory
+├── notificaciones/
+│   └── NotificadorEstadoPedido.kt # Observador reactivo de transiciones de estado en Room
+├── ui/
+│   ├── components/              # Componentes reutilizables (Operador, Menús, UX, Avisos)
+│   ├── navigation/
+│   │   └── NavGraph.kt          # Grafo de navegación y GuardiaOperador
+│   ├── screens/                 # Pantallas Cliente y Operador (Home, ArmaTuMenu, Checkout, Ticket, Cocina, etc.)
+│   ├── theme/                   # Paleta cromática, tipografía y CasaJojoTheme
+│   └── welcome/
+│       └── WelcomeScreen.kt     # Selector inicial de rol (Cliente / Personal)
+├── utils/
+│   ├── Formato.kt               # Formateo monetario (es-CL), fechas y etiquetas de enums
+│   ├── NotificationHelper.kt    # Canal de notificaciones local y PendingIntent hacia Ticket
+│   └── Tiempo.kt                # Cálculo de minutos restantes/atraso para retiro
+├── viewmodel/
+│   ├── ArmaMenuViewModel.kt     # Estado de armado de combos y validación de reglas por menú
+│   ├── CartViewModel.kt         # Carrito en memoria y consolidación de observaciones
+│   ├── CheckoutViewModel.kt     # Validación de contacto, idempotencia y envío de comanda
+│   ├── InicioViewModel.kt       # Resolución de ruta inicial según DataStore y JWT
+│   ├── JojoViewModelFactory.kt  # Factory de instanciación de ViewModels
+│   ├── MenuViewModel.kt         # Exposición reactiva de catálogo y tipos de menú
+│   ├── OperadorViewModel.kt     # Login, monitor filtrado, KDS cocina y gestión de stock
+│   └── TicketViewModel.kt       # Seguimiento en vivo, historial, edición y cancelación
+├── JojoApplication.kt           # Inicialización de AppContainer y loops de sincronización
+└── MainActivity.kt              # Host único de Compose y manejo de deep-links de notificación
 
-```bash
-cd '/Users/pepemarcet/Documents/Codex/2026-10-14/prompt-maestro-para-codex-casa-jojo/outputs/JojoAplicacion'
-export JAVA_HOME=$(/usr/libexec/java_home -v 17)
-./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-./gradlew :app:connectedDebugAndroidTest
-./gradlew :app:lintDebug
-```
 
-La última orden de pruebas conectadas necesita un dispositivo iniciado y visible en `adb devices`. Los resultados efectivamente ejecutados se documentan en `docs/VERIFICACION.md`; la presencia de una prueba no implica que se haya ejecutado.
+2. Persistencia, Concurrencia y Sincronización
 
-## Configuración verificada contra el ejemplo docente
+Base de Datos Local (AppDatabase v6)
 
-| Componente | Versión |
-|---|---|
-| AGP / Gradle Wrapper | 8.13.0 / 8.13 |
-| Kotlin / Compose compiler | 2.0.21 / 2.0.21 |
-| KSP | 2.0.21-1.0.28 |
-| Compose BOM | 2024.09.00 |
-| Material 3 | Administrada por BOM |
-| Room | 2.6.1 |
-| Lifecycle | 2.9.4 |
-| Navigation Compose | 2.9.5 |
-| Activity Compose / Core KTX | 1.11.0 / 1.17.0 |
-| compileSdk / targetSdk / minSdk | 36 / 36 / 24 |
-| Java / Kotlin JVM target | 17 / 17 |
+Tablas: productos, menus, cliente_perfil, comandas, comanda_items.
 
-Se mantuvieron las versiones del ejemplo `MisNotesAppMVVM` y se añadió soporte de pruebas de coroutines, Room y UI Automator. El ejemplo compilaba para JVM 11; esta entrega unifica toolchain y bytecode en 17. No usa Hilt, Firebase, WebView ni frameworks híbridos. Namespace nuevo `cl.casajojo`; applicationId `cl.casajojo.demo` identifica la instalación didáctica. No existía package Android previo que conservar.
+Integridad Referencial y Rendimiento:
 
-## Demostración en clase
+Clave foránea comandaId en comanda_items con onDelete = ForeignKey.CASCADE.
 
-1. Abrir Inicio sin login → Arma tu menú.
-2. Elegir Pollo, Arroz y Puré. Verificar Papas mayo deshabilitado; desmarcar Puré y comprobar que vuelve a habilitarse.
-3. Elegir ensalada, observaciones y alergias. Añadir al carrito. A la carta permite añadir bebida/jugo sin menú.
-4. Revisar checkout. Probar nombre/teléfono vacíos y teléfono inválido; los errores son por campo y no borran entradas.
-5. Elegir hora con el **TimePickerDialog Android real**, método de pago y datos. Activar Recordar si se desea.
-6. Revisar resumen y confirmar. Se crea una comanda Room con ID local autogenerado. No se usa un ID remoto ficticio.
-7. En Ticket, pulsar Activar avisos y conceder permiso en Android 13+; la denegación conserva las funciones.
-8. Volver a Inicio → Acceso de personal. Usuario **demo**, clave **jojo-demo**, ambos expresamente de demostración.
-9. Pasar comanda a preparación y observar notificación local. Pestaña En preparación → Marcar pagado → Cancelar o Confirmar. Solo Confirmar persiste el pago.
-10. Cambiar stock mediante Switch; volver al catálogo y verificar que ya no permite seleccionar el producto agotado.
-11. Abrir Cocina y girar el dispositivo; comprobar tarjetas grandes sin campos financieros. Marcar listo desde preparación.
-12. Cerrar y volver a abrir la app: historial, disponibilidad y perfil autorizado siguen en Room. Sesión de operador y borrador del carrito no se persisten.
+Índice único index_comandas_token sobre comandas(token) para garantizar idempotencia en reintentos de creación.
 
-## Arquitectura
+Índice index_comandas_horaRetiro sobre comandas(horaRetiro).
 
-`MainActivity → AppNavigation → Screen(UiState, callbacks) → ViewModel → interfaces Repository → Room`.
+Migraciones: Esquema versionado con migraciones explícitas (MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6) y fallbackToDestructiveMigrationFrom(1).
 
-- `JojoApplication` crea un solo `AppContainer` con base y repositorios mediante inyección manual.
-- `AppViewModelProvider` usa `viewModelFactory` y `APPLICATION_KEY`, siguiendo el ejemplo docente.
-- `MenuViewModel`: catálogo, selección, máximo dos agregados, observaciones y construcción de líneas.
-- `CheckoutViewModel`: carrito, contacto, consentimiento, errores, revisión y guardado; bloquea confirmaciones repetidas antes de iniciar la coroutine.
-- `PedidoViewModel`: historial y ticket observados mediante Flow Room.
-- `OperadorViewModel`: acceso didáctico, filtros, pago confirmado, disponibilidad y estados consecutivos.
-- `UiEvento` usa Channel/receiveAsFlow para mensajes y navegación de una sola ejecución. La navegación se concentra en `AppNavigation`; las pantallas no reciben NavController.
-- StateFlow privado mutable / público de solo lectura; collectAsStateWithLifecycle en el contenedor de navegación.
-- `Validaciones`: reglas reutilizables probadas sin Android.
-- `ComandaCocina`: proyección que excluye total, precios, teléfono, pago y estado financiero.
+Ciclos de Sincronización en Segundo Plano
 
-## Datos, consentimiento e integridad
+Proceso
 
-Room tiene cuatro tablas normalizadas: `productos`, `pedidos`, `pedido_lineas` y `cliente_perfil`. La relación pedido-líneas tiene clave foránea e índice. El token de confirmación tiene restricción única. Creación, líneas y perfil se guardan en una misma transacción; cualquier error revierte el conjunto.
+Ubicación
 
-La disponibilidad y precios se vuelven a validar al confirmar; un producto agotado entre selección y confirmación rechaza el pedido y mantiene el carrito. Un producto sin precio no se puede comprar. El catálogo de prueba se inserta con IGNORE; reabrir no pisa el stock modificado. Las transiciones usan UPDATE condicional por estado anterior; una pulsación repetida con estado obsoleto no avanza dos veces ni genera otra notificación.
+Intervalo
 
-El perfil para autocompletar se guarda solo con Recordar. Desmarcar elimina ese perfil. Los datos de contacto del pedido se conservan en su historial como información de la comanda, distinción que explica el formulario. No se guardan contraseñas. Backups deshabilitados para evitar exportar automáticamente estos datos didácticos. No hay migración destructiva ni fallbackToDestructiveMigration; conservar esquemas en `app/schemas` y añadir migraciones al cambiar versión.
+Mecanismo
 
-## Recursos y animaciones
+Sincronización de catálogo y menús
 
-TimePickerDialog nativo integrado con estado del checkout. NotificationManager/NotificationChannel, PendingIntent inmutable y permiso POST_NOTIFICATIONS solicitados desde Ticket. Los cambios efectivos del operador emiten avisos; un estado obsoleto no repite el aviso. Sin permiso se guarda el estado y se informa al usuario. No hay push, polling ni actualizaciones remotas con la app cerrada.
+JojoApplication (applicationScope)
 
-AnimatedVisibility en errores, confirmación de agregado y filtros; Crossfade en cargas y seguimiento; animateContentSize en tarjetas y animateColorAsState en estado.
+30 000 ms
 
-## Pendientes y límites
+GET api/menus + GET api/productos volcados transaccionalmente a Room (withTransaction).
 
-- Spring Boot, Retrofit y autenticación real: **no implementados, no necesarios para este avance local autorizado**. No hay llamadas HTTP simuladas. Para integración futura reemplazar interfaces y separar IDs remotos/locales; compartir contratos antes de habilitar ventas reales.
-- Documentos acta/backlog/requisitos/diseño.docx: no disponibles durante esta implementación; ver decisiones en `docs/DIAGNOSTICO.md`.
-- Validación comercial de catálogo, precios, opción Sin ensalada y horario: pendiente. No hay límite horario inventado.
-- No se implementa edición/cancelación de pedidos ya creados; el pedido se corrige en checkout antes de confirmarse. A partir de preparación se indica bloqueo; no existe una ruta local de edición que lo eluda.
-- No hay cuentas ni separación entre terminales, sucursales o clientes en esta demo de un dispositivo. La sesión solo limita acciones didácticas dentro de la app.
-- Borrador en ViewModel: sobrevive a rotación, no a la muerte del proceso. Persisten pedidos confirmados, stock y perfil consentido.
-- Validación en dispositivos adicionales, accesibilidad con lector y tamaños extremos: completar antes de afirmar cobertura universal.
-- GitHub/Trello y participación grupal: deben aportarlos los integrantes con trabajo verificable. No se garantiza una calificación académica.
+Sincronización de pedidos activos
 
-## Fuentes y evidencias
+JojoApplication (applicationScope)
 
-Ver `docs/DIAGNOSTICO.md`, `docs/CORRESPONDENCIA.md`, `docs/RUBRICA.md`, `docs/PRUEBAS_MANUALES.md`, `docs/VERIFICACION.md` y `docs/ARCHIVOS.md`.
+10 000 ms
 
-Referencia oficial de persistencia: [Room y generación KSP](https://developer.android.com/jetpack/androidx/releases/room). El esquema exportado y los tests ejercitan la versión del ejemplo, sin migrar a la más reciente por disponibilidad.
-#   C a s a J o j o _ a p p  
- 
+Consulta GET api/pedidos/{token} para comandas con estadoPedido != 'RETIRADO'; elimina registros si el servidor responde 404.
+
+Monitor de pedidos y KDS Cocina
+
+PedidoRepositoryRoom (flow)
+
+5 000 ms
+
+Polling continuo sobre GET api/comandas y GET api/comandas/cocina mientras exista suscripción activa en UI.
+
+Notificaciones locales de estado
+
+NotificadorEstadoPedido
+
+Reactivo (Flow)
+
+Observa ComandaDao.observarHistorial(), omite la emisión inicial (línea base) y dispara alertas vía NotificationHelper al pasar a EN_PREPARACION o LISTO (descarta al pasar a RETIRADO).
+
+Seguridad e Idempotencia
+
+Autenticación JWT (AuthInterceptor): Adjunta Authorization: Bearer <token> en peticiones autenticadas. Ante una respuesta HTTP 401 con token presente, invoca SesionRepository.expirar(), limpiando credenciales en DataStore y redirigiendo mediante GuardiaOperador a login_operador.
+
+Idempotencia de Pedidos: CheckoutViewModel genera un UUID por transacción; si ocurre un fallo de red o base de datos tras el envío, el reintento reutiliza el mismo token evitando duplicidad en backend y Room.
+
+Validación Defensa en Profundidad (PedidoRepositoryRoom.validar): Antes de ejecutar POST api/pedidos, verifica contra Room la disponibilidad de cada ítem, la composición exacta del menú (ArmadoValidator.esComposicionValida) y la vigencia de precios.
+
+3. Grafo de Navegación (AppNavGraph)
+
+Ruta
+
+Parámetros
+
+Protección
+
+ViewModel(s)
+
+Descripción
+
+welcome
+
+—
+
+Pública
+
+InicioViewModel
+
+Selección inicial de modo (CLIENTE / OPERADOR).
+
+home
+
+—
+
+Pública
+
+MenuViewModel, CartViewModel, TicketViewModel
+
+Catálogo dividido en Arma tu menú y A la carta, más banner de pedido activo.
+
+arma_menu/{idProteina}
+
+idProteina: Long
+
+Pública
+
+ArmaMenuViewModel, CartViewModel
+
+Configuración de agregados, ensalada, postre, bebida y observaciones.
+
+checkout
+
+—
+
+Pública
+
+CheckoutViewModel, CartViewModel
+
+Formulario de contacto, selección de hora de retiro, método de pago y confirmación.
+
+ticket/{idComanda}
+
+idComanda: Long
+
+Pública
+
+TicketViewModel
+
+Seguimiento en vivo, edición de indicaciones y cancelación (solo en estado RECIBIDO).
+
+historial
+
+—
+
+Pública
+
+TicketViewModel
+
+Listado histórico de comandas almacenadas en Room.
+
+login_operador
+
+—
+
+Pública
+
+OperadorViewModel
+
+Autenticación JWT de personal (OPERADOR / ADMIN).
+
+operador/pedidos
+
+—
+
+GuardiaOperador
+
+OperadorViewModel
+
+Monitor de comandas con filtros por estado, rango de fechas, ID y monto.
+
+operador/stock
+
+—
+
+GuardiaOperador
+
+OperadorViewModel
+
+Gestión CRUD de menús, productos, precios y disponibilidad en tiempo real.
+
+operador/cocina
+
+—
+
+GuardiaOperador
+
+OperadorViewModel
+
+Pantalla KDS de alto contraste ordenada por hora de retiro y tiempo restante.
+
+4. Contrato de Red y Endpoints (RetrofitClient)
+
+Base URL Backend: http://10.0.2.2:8080/ (configurable en network/RetrofitClient.kt; usesCleartextTraffic="true" habilitado en AndroidManifest.xml).
+
+Timeouts OkHttp: 10s conexión / 10s lectura.
+
+Endpoints Backend (CasaJojoApi)
+
+Método
+
+Endpoint
+
+Auth
+
+Descripción
+
+GET
+
+/api/productos
+
+Pública
+
+Obtiene catálogo completo de productos y disponibilidad.
+
+GET
+
+/api/menus
+
+Pública
+
+Obtiene tipos de menú y reglas de composición.
+
+POST
+
+/api/pedidos
+
+Pública
+
+Registra nueva comanda con token de idempotencia.
+
+GET
+
+/api/pedidos/{token}
+
+Pública
+
+Consulta estado actualizado de una comanda por su token.
+
+PATCH
+
+/api/pedidos/{token}
+
+Pública
+
+Actualiza observaciones mientras el pedido está en RECIBIDO.
+
+DELETE
+
+/api/pedidos/{token}
+
+Pública
+
+Cancela comanda mientras está en RECIBIDO (409 si ya avanzó).
+
+POST
+
+/api/operadores/login
+
+Pública
+
+Autentica operador y retorna JWT + datos de rol.
+
+GET
+
+/api/comandas
+
+Bearer JWT
+
+Lista comandas para el monitor (soporta query param ?estado=).
+
+GET
+
+/api/comandas/cocina
+
+Bearer JWT
+
+Obtiene cola activa formateada para Modo Cocina.
+
+PATCH
+
+/api/comandas/{id}/estado
+
+Bearer JWT
+
+Transiciona estado (RECIBIDO → EN_PREPARACION → LISTO → RETIRADO).
+
+PATCH
+
+/api/comandas/{id}/pago
+
+Bearer JWT
+
+Registra estado de pago como PAGADO.
+
+POST
+
+/api/productos
+
+Bearer JWT
+
+Crea nuevo producto en el catálogo.
+
+PATCH
+
+/api/productos/{id}/disponibilidad
+
+Bearer JWT
+
+Habilita o marca como agotado un producto.
+
+PATCH
+
+/api/productos/{id}/precio
+
+Bearer JWT
+
+Modifica precio individual de un producto.
+
+PATCH
+
+/api/productos/{id}/menu
+
+Bearer JWT
+
+Vincula o desvincula una proteína a un tipo de menú.
+
+POST
+
+/api/menus
+
+Bearer JWT
+
+Crea nuevo tipo de menú (combo).
+
+PUT
+
+/api/menus/{id}
+
+Bearer JWT
+
+Actualiza parámetros de un menú existente.
+
+PATCH
+
+/api/menus/{id}/disponibilidad
+
+Bearer JWT
+
+Habilita o marca como agotado un menú.
+
+DELETE
+
+/api/menus/{id}
+
+Bearer JWT
+
+Elimina menú (409 si existen pedidos asociados).
+
+API Externa
+
+Método
+
+URL
+
+Descripción
+
+GET
+
+https://open.er-api.com/v6/latest/CLP
+
+Obtiene tasa de conversión referencial CLP → USD en el flujo de checkout.
+
+5. Despliegue del Entorno y Ejecución
+
+Backend Spring Boot (Docker)
+
+Desde el directorio raíz del repositorio backend:
+
+docker compose up -d --build
+
+
+El servicio queda expuesto en http://localhost:8080 (accesible desde el emulador Android vía http://10.0.2.2:8080/).
+
+Credenciales de demostración (Operador): Usuario demo / Clave jojo-demo.
+
+Cliente Android
+
+Clonar el repositorio y abrir en Android Studio.
+
+Si se ejecuta en dispositivo físico en lugar de emulador, actualizar BASE_URL en app/src/main/java/com/example/jojoaplicacion/network/RetrofitClient.kt con la IP LAN del servidor.
+
+Ejecutar Sync Project with Gradle Files y compilar el variant debug o release.
+
+En Android 13+ (API 33+), conceder el permiso POST_NOTIFICATIONS desde la tarjeta contextual en TicketScreen para recibir alertas de cambio de estado.
+
+6. Pruebas Unitarias y Cobertura
+
+La suite de pruebas unitarias está implementada en app/src/test/java/com/example/jojoaplicacion/ utilizando JUnit 4, MockK y kotlinx-coroutines-test (UnconfinedTestDispatcher).
+
+Configuración Gradle (Compatibilidad JDK 25)
+
+En app/build.gradle.kts se configuran los argumentos JVM requeridos por ByteBuddy/MockK y la exclusión de Lint vital en builds release:
+
+android {
+    testOptions {
+        unitTests.all {
+            it.jvmArgs(
+                "-Dnet.bytebuddy.experimental=true",
+                "-XX:+EnableDynamicAgentLoading"
+            )
+        }
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+
+
+Ejecución por Terminal
+
+./gradlew testDebugUnitTest
+
+
+Cobertura de Lógica de Negocio (JaCoCo / IntelliJ Coverage)
+
+Módulo / Paquete
+
+Clases Cubiertas
+
+Líneas Cubiertas
+
+Alcance de Pruebas
+
+domain.validation
+
+100% (4/4)
+
+100% (42/42)
+
+Validaciones de nombre, precio, rangos de agregados, composición de menú y formato telefónico chileno (+569XXXXXXXX).
+
+viewmodel
+
+97% (47/48)
+
+90% (387/428)
+
+CartViewModel, CheckoutViewModel, MenuViewModel, ArmaMenuViewModel, TicketViewModel, InicioViewModel y OperadorViewModel.
+
+data (mapper + repository)
+
+—
+
+—
+
+Mapeo DTO/Entity/Domain, idempotencia de creación, manejo de conflictos HTTP 409/404, sincronización y sesión JWT.
+
+network
+
+79% (19/24)
+
+68% (89/130)
+
+Extracción de mensajes de error API (ApiErrores) e inyección/expiración de token en AuthInterceptor.
+
+utils & notificaciones
+
+—
+
+—
+
+Formateo monetario/temporal, cálculo de retrasos y emisión/descarte de notificaciones locales (NotificadorEstadoPedido).
+
+7. Firma Digital y Artefactos de Distribución
+
+El paquete de distribución release fue firmado mediante KeyStore Java (.jks) generado desde Android Studio (Build > Generate Signed App Bundle or APK).
+
+Ubicación de artefactos en el repositorio: apk_firmada/
+
+apk_firmada/app-release.apk (APK firmado en variante release)
+
+apk_firmada/casajojo.jks (Archivo KeyStore con certificado de firma)
+
+Evidencia de APK Firmado y KeyStore (.jks)
