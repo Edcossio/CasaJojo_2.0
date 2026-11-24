@@ -18,6 +18,7 @@ fun EstadoPedido.etiqueta(): String = when (this) {
     EstadoPedido.RECIBIDO -> "Recibido"
     EstadoPedido.EN_PREPARACION -> "En preparación"
     EstadoPedido.LISTO -> "Listo para retiro"
+    EstadoPedido.RETIRADO -> "Retirado"
 }
 
 fun EstadoPago.etiqueta(): String = when (this) {

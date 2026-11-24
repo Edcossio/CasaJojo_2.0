@@ -2,6 +2,7 @@ package com.example.jojoaplicacion.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.jojoaplicacion.data.repository.DivisaRepository
 import com.example.jojoaplicacion.data.repository.PedidoRepository
 import com.example.jojoaplicacion.data.repository.PerfilRepository
 import com.example.jojoaplicacion.domain.validation.CheckoutValidator
@@ -31,12 +32,14 @@ data class CheckoutUiState(
     val errores: Map<CampoCheckout, String> = emptyMap(),
     val enviando: Boolean = false,
     val errorGeneral: String? = null,
-    val comandaCreadaId: Long? = null
+    val comandaCreadaId: Long? = null,
+    val tasaUsd: Double? = null
 )
 
 class CheckoutViewModel(
     private val perfilRepository: PerfilRepository,
-    private val pedidoRepository: PedidoRepository
+    private val pedidoRepository: PedidoRepository,
+    private val divisaRepository: DivisaRepository
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(CheckoutUiState())
@@ -44,13 +47,20 @@ class CheckoutViewModel(
     private var token = UUID.randomUUID().toString()
 
     init {
+<<<<<<< HEAD
         //autocompletado desde Room.
+=======
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
         viewModelScope.launch {
             perfilRepository.obtener()?.let { p ->
                 _estado.update {
                     it.copy(nombre = p.nombre, telefono = p.telefono, recordarDatos = true, datosPrecargados = true)
                 }
             }
+        }
+        viewModelScope.launch {
+            val tasa = divisaRepository.obtenerTasaUsd()
+            _estado.update { it.copy(tasaUsd = tasa) }
         }
     }
 

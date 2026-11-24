@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.example.jojoaplicacion.model.EstadoPedido
-
+import kotlinx.coroutines.CancellationException
 sealed interface TicketUiState {
     object Cargando : TicketUiState
     object NoEncontrada : TicketUiState
@@ -47,9 +47,8 @@ class TicketViewModel(private val repository: PedidoRepository) : ViewModel() {
     /** Pedido en curso para el banner del Home (LISTO solo se muestra por 2 horas). */
     val pedidoActivo: StateFlow<Comanda?> = repository.observarHistorial()
         .map { lista ->
-            val ahora = System.currentTimeMillis()
-            lista.firstOrNull { it.estadoPedido != EstadoPedido.LISTO }
-                ?: lista.firstOrNull { it.estadoPedido == EstadoPedido.LISTO && ahora - it.creadaEn < 2 * 60 * 60 * 1000L }
+            lista.firstOrNull { it.enCurso }
+                ?: lista.firstOrNull { it.estadoPedido == EstadoPedido.LISTO }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -67,10 +66,16 @@ class TicketViewModel(private val repository: PedidoRepository) : ViewModel() {
     /** RF-12: el repositorio rechaza si la comanda ya no está en RECIBIDO. */
     fun cancelar(id: Long) {
         viewModelScope.launch {
-            _mensaje.value = when (repository.cancelar(id)) {
-                ResultadoOperacion.Exito -> "Pedido cancelado"
-                ResultadoOperacion.BloqueadaPorEstado -> "Tu pedido ya está en preparación y no se puede cancelar"
-                ResultadoOperacion.NoExiste -> "El pedido ya no existe"
+            _mensaje.value = try {
+                when (repository.cancelar(id)) {
+                    ResultadoOperacion.Exito -> "Pedido cancelado"
+                    ResultadoOperacion.BloqueadaPorEstado -> "Tu pedido ya está en preparación y no se puede cancelar"
+                    ResultadoOperacion.NoExiste -> "El pedido ya no existe"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.message ?: "No se pudo cancelar el pedido"
             }
         }
     }
@@ -78,10 +83,16 @@ class TicketViewModel(private val repository: PedidoRepository) : ViewModel() {
     fun editarIndicaciones(comanda: Comanda, texto: String) {
         viewModelScope.launch {
             val obs = texto.trim().ifBlank { null }
-            _mensaje.value = when (repository.editar(comanda.idComanda, comanda.items, obs)) {
-                ResultadoOperacion.Exito -> "Indicaciones actualizadas"
-                ResultadoOperacion.BloqueadaPorEstado -> "Tu pedido ya está en preparación y no se puede modificar"
-                ResultadoOperacion.NoExiste -> "El pedido ya no existe"
+            _mensaje.value = try {
+                when (repository.editar(comanda.idComanda, comanda.items, obs)) {
+                    ResultadoOperacion.Exito -> "Indicaciones actualizadas"
+                    ResultadoOperacion.BloqueadaPorEstado -> "Tu pedido ya está en preparación y no se puede modificar"
+                    ResultadoOperacion.NoExiste -> "El pedido ya no existe"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.message ?: "No se pudo guardar el cambio"
             }
         }
     }

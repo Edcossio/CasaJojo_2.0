@@ -7,15 +7,17 @@ import androidx.room.Transaction
 import com.example.jojoaplicacion.data.local.entity.ComandaConItems
 import com.example.jojoaplicacion.data.local.entity.ComandaEntity
 import com.example.jojoaplicacion.data.local.entity.ComandaItemEntity
-import com.example.jojoaplicacion.data.local.entity.ConteoEstadoRow
 import kotlinx.coroutines.flow.Flow
 
+<<<<<<< HEAD
 /** Los estados se pasan como String El tiempo de actualización lo fija SQLite. */
+=======
+/** Cache local del cliente. El monitor/cocina del operador leen de la API, no de acá. */
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 @Dao
 abstract class ComandaDao {
 
     // ---------- Escritura ----------
-
     @Insert
     abstract suspend fun insertarComanda(comanda: ComandaEntity): Long
 
@@ -32,8 +34,14 @@ abstract class ComandaDao {
     @Query("SELECT idComanda FROM comandas WHERE token = :token")
     abstract suspend fun idPorToken(token: String): Long?
 
+<<<<<<< HEAD
     // ---------- Lectura ----------
+=======
+    @Query("SELECT token FROM comandas WHERE idComanda = :id")
+    abstract suspend fun obtenerToken(id: Long): String?
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 
+    // ---------- Lectura ----------
     @Transaction
     @Query("SELECT * FROM comandas WHERE idComanda = :id")
     abstract fun observarPorId(id: Long): Flow<ComandaConItems?>
@@ -42,29 +50,23 @@ abstract class ComandaDao {
     @Query("SELECT * FROM comandas ORDER BY creadaEn DESC")
     abstract fun observarHistorial(): Flow<List<ComandaConItems>>
 
+<<<<<<< HEAD
     /** Monitor del operador  */
     @Transaction
-    @Query(
-        """
-        SELECT * FROM comandas
-        WHERE (:estado IS NULL OR estadoPedido = :estado)
-          AND (:idComanda IS NULL OR idComanda = :idComanda)
-          AND (:desde IS NULL OR creadaEn >= :desde)
-          AND (:hasta IS NULL OR creadaEn < :hasta)
-          AND (:totalMin IS NULL OR total >= :totalMin)
-          AND (:totalMax IS NULL OR total <= :totalMax)
-        ORDER BY horaRetiro ASC, idComanda ASC
-        """
-    )
-    abstract fun observarMonitor(
-        estado: String?,
-        idComanda: Long?,
-        desde: Long?,
-        hasta: Long?,
-        totalMin: Int?,
-        totalMax: Int?
-    ): Flow<List<ComandaConItems>>
+=======
+    /** Todo lo que aún no se retira: incluye LISTO para detectar el paso a RETIRADO. */
+    @Query("SELECT * FROM comandas WHERE estadoPedido != 'RETIRADO'")
+    abstract suspend fun obtenerActivosList(): List<ComandaEntity>
 
+    // ---------- Sync desde el servidor ----------
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
+    @Query(
+        "UPDATE comandas SET estadoPedido = :estado, estadoPago = :pago, actualizadaEn = :actualizadaEn " +
+                "WHERE idComanda = :id"
+    )
+    abstract suspend fun sincronizar(id: Long, estado: String, pago: String, actualizadaEn: Long)
+
+<<<<<<< HEAD
     /** Modo Cocina  */
     @Transaction
     @Query("SELECT * FROM comandas WHERE estadoPedido IN (:estados) ORDER BY horaRetiro ASC, idComanda ASC")
@@ -88,7 +90,13 @@ abstract class ComandaDao {
     abstract suspend fun actualizarEstadoPago(id: Long, estadoPago: String): Int
 
     // ---------- solo modificable mientras esté RECIBIDO ----------
+=======
+    /** Pedido que ya no existe en el servidor (404). El FK con CASCADE borra los ítems. */
+    @Query("DELETE FROM comandas WHERE idComanda = :id")
+    abstract suspend fun eliminar(id: Long)
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 
+    // ---------- solo modificable mientras esté RECIBIDO ----------
     @Query(
         "UPDATE comandas SET total = :total, observaciones = :observaciones, " +
                 "actualizadaEn = (strftime('%s','now') * 1000) WHERE idComanda = :id AND estadoPedido = 'RECIBIDO'"

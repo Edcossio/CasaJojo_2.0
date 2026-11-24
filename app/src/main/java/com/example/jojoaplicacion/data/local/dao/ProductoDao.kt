@@ -33,4 +33,7 @@ interface ProductoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarProducto(producto: ProductoEntity)
+
+    @Query("DELETE FROM productos WHERE idProducto NOT IN (:ids)")
+    suspend fun borrarFueraDe(ids: List<Long>)
 }

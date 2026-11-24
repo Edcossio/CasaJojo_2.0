@@ -32,6 +32,7 @@ import com.example.jojoaplicacion.data.repository.TipoMenuRepository
 import com.example.jojoaplicacion.domain.validation.MenuValidator
 import com.example.jojoaplicacion.model.Menu
 import kotlinx.coroutines.flow.map
+import com.example.jojoaplicacion.data.repository.ResultadoLogin
 
 data class LoginUiState(
     val usuario: String = "",
@@ -39,7 +40,8 @@ data class LoginUiState(
     val mostrarClave: Boolean = false,
     val errorUsuario: String? = null,
     val errorClave: String? = null,
-    val errorGeneral: String? = null
+    val errorGeneral: String? = null,
+    val cargando: Boolean = false
 )
 
 data class FiltrosUi(
@@ -101,20 +103,37 @@ class OperadorViewModel(
 
     fun ingresar() {
         val s = _login.value
+        if (s.cargando) return
         val eu = if (s.usuario.isBlank()) "Ingresa tu usuario" else null
         val ec = if (s.clave.isBlank()) "Ingresa tu clave" else null
         if (eu != null || ec != null) {
             _login.update { it.copy(errorUsuario = eu, errorClave = ec) }
             return
         }
-        if (sesion.ingresar(s.usuario, s.clave)) {
-            _login.value = LoginUiState()
-        } else {
-            _login.update { it.copy(errorGeneral = "Usuario o clave incorrectos") }
+        _login.update { it.copy(cargando = true, errorGeneral = null) }
+        viewModelScope.launch {
+            val resultado = try {
+                sesion.ingresar(s.usuario, s.clave)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ResultadoLogin.Error("No se pudo iniciar sesión. Intenta de nuevo.")
+            }
+            when (resultado) {
+                ResultadoLogin.Exito -> _login.value = LoginUiState()
+                ResultadoLogin.CredencialesInvalidas ->
+                    _login.update { it.copy(cargando = false, errorGeneral = "Usuario o clave incorrectos") }
+                ResultadoLogin.SinConexion ->
+                    _login.update { it.copy(cargando = false, errorGeneral = "No hay conexión con el servidor. Revisa tu internet.") }
+                is ResultadoLogin.Error ->
+                    _login.update { it.copy(cargando = false, errorGeneral = resultado.mensaje) }
+            }
         }
     }
 
-    fun salir() = sesion.cerrar()
+    fun salir() {
+        viewModelScope.launch { sesion.cerrarDefinitivo() }
+    }
 
     // ---------- Catálogo y Cocina (RF-09 / RF-10) ----------
     val catalogo: StateFlow<List<Producto>> = menu.observarCatalogo()
@@ -231,7 +250,7 @@ class OperadorViewModel(
     }
 
     fun asignarMenu(plato: Producto, idMenu: Long?) = ejecutar {
-        tiposMenu.asignarProteina(plato.idProducto, idMenu)
+        menu.asignarMenu(plato.idProducto, idMenu)
         "Menú de '${plato.nombre}' actualizado"
     }
 

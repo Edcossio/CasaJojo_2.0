@@ -1,38 +1,37 @@
 package com.example.jojoaplicacion.ui.theme
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.example.jojoaplicacion.ui.components.JojoPaleta
 
-private val JojoLightColors = lightColorScheme(
-    primary = JojoPaleta.Naranja,
+private val CasaJojoColorScheme = lightColorScheme(
+    primary = JojoNaranja,
+    secondary = JojoVerde,
+    background = JojoFondo,
+    surface = JojoTarjeta,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBC7),
-    onPrimaryContainer = Color(0xFF3A1500),
-    secondary = JojoPaleta.Aviso,
     onSecondary = Color.White,
-    background = JojoPaleta.Fondo,
-    onBackground = JojoPaleta.TextoPrincipal,
-    surface = JojoPaleta.Tarjeta,
-    onSurface = JojoPaleta.TextoPrincipal,
-    surfaceVariant = Color(0xFFF3E8DE),
-    onSurfaceVariant = JojoPaleta.TextoSecundario,
-    surfaceContainer = JojoPaleta.Tarjeta,
-    surfaceContainerHigh = Color(0xFFFAF0E7),
-    outline = JojoPaleta.BordeFuerte,
-    outlineVariant = JojoPaleta.Borde,
-    error = JojoPaleta.Rojo,
-    onError = Color.White
+    onBackground = JojoTextoPrincipal,
+    onSurface = JojoTextoPrincipal,
+    error = JojoRojo,
+    onError = Color.White,
+    outline = JojoBordeFuerte,
+    surfaceVariant = JojoGris,
+    onSurfaceVariant = JojoTextoSecundario
 )
 
+<<<<<<< HEAD
 /** La identidad de la app */
+=======
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 @Composable
-fun JojoAplicacionTheme(content: @Composable () -> Unit) {
+fun CasaJojoTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
     MaterialTheme(
-        colorScheme = JojoLightColors,
-        typography = Typography,
+        colorScheme = CasaJojoColorScheme,
         content = content
     )
 }

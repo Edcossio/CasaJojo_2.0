@@ -12,11 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.navigation.compose.rememberNavController
 import com.example.jojoaplicacion.ui.navigation.AppNavGraph
-import com.example.jojoaplicacion.ui.theme.JojoAplicacionTheme
+import com.example.jojoaplicacion.ui.theme.CasaJojoTheme
 import com.example.jojoaplicacion.utils.NotificationHelper
 import com.example.jojoaplicacion.viewmodel.ArmaMenuViewModel
 import com.example.jojoaplicacion.viewmodel.CartViewModel
 import com.example.jojoaplicacion.viewmodel.CheckoutViewModel
+import com.example.jojoaplicacion.viewmodel.InicioViewModel
 import com.example.jojoaplicacion.viewmodel.JojoViewModelFactory
 import com.example.jojoaplicacion.viewmodel.MenuViewModel
 import com.example.jojoaplicacion.viewmodel.OperadorViewModel
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private val ticketViewModel: TicketViewModel by viewModels { factory }
     private val operadorViewModel: OperadorViewModel by viewModels { factory }
 
+    private val inicioViewModel: InicioViewModel by viewModels { factory }
     private var pedidoAbrir by mutableStateOf<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,10 +49,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) pedidoAbrir = idPedidoDe(intent)
 
         setContent {
-            JojoAplicacionTheme {
+            CasaJojoTheme {
                 val navController = rememberNavController()
                 AppNavGraph(
                     navController = navController,
+                    inicioViewModel = inicioViewModel,
                     menuViewModel = menuViewModel,
                     cartViewModel = cartViewModel,
                     armaMenuViewModel = armaMenuViewModel,

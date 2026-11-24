@@ -89,6 +89,7 @@ fun OperadorPedidosScreen(
             EstadoPedido.RECIBIDO -> "Por preparar $alcance · por hora de retiro"
             EstadoPedido.EN_PREPARACION -> "En preparación $alcance"
             EstadoPedido.LISTO -> "Listas para entregar $alcance"
+            EstadoPedido.RETIRADO -> "Ya entregadas $alcance"
         }
     }
 
@@ -219,6 +220,7 @@ private fun etiquetaTab(e: EstadoPedido): String = when (e) {
     EstadoPedido.RECIBIDO -> "Recibidas"
     EstadoPedido.EN_PREPARACION -> "Preparando"
     EstadoPedido.LISTO -> "Listas"
+    EstadoPedido.RETIRADO -> "Retiradas"
 }
 
 @Composable
@@ -254,9 +256,10 @@ private fun TarjetaComandaOperador(
     onPagar: () -> Unit
 ) {
     val minutos = minutosParaRetiro(comanda.horaRetiro, ahora)
-    val atrasado = comanda.estadoPedido != EstadoPedido.LISTO && (minutos ?: 0) < 0
+    val atrasado = comanda.enCurso && (minutos ?: 0) < 0
     val pagado = comanda.estadoPago == EstadoPago.PAGADO
     val forma = RoundedCornerShape(16.dp)
+
 
     Card(
         colors = CardDefaults.cardColors(containerColor = JojoPaleta.Tarjeta),
@@ -281,7 +284,7 @@ private fun TarjetaComandaOperador(
                     color = JojoPaleta.Naranja,
                     style = MaterialTheme.typography.headlineSmall
                 )
-                if (comanda.estadoPedido != EstadoPedido.LISTO && minutos != null) {
+                if (comanda.enCurso && minutos != null){
                     Text(
                         etiquetaRetiro(minutos),
                         color = if (atrasado) JojoPaleta.Rojo else JojoPaleta.TextoSecundario,
@@ -343,8 +346,9 @@ private fun TarjetaComandaOperador(
             when (comanda.estadoPedido) {
                 EstadoPedido.RECIBIDO -> BotonPrincipal("Pasar a preparación", onClick = onAvanzar)
                 EstadoPedido.EN_PREPARACION -> BotonPrincipal("Marcar listo para retiro", onClick = onAvanzar)
-                EstadoPedido.LISTO -> Text(
-                    "Esperando el retiro del cliente.",
+                EstadoPedido.LISTO -> BotonPrincipal("Marcar retirado", onClick = onAvanzar)
+                EstadoPedido.RETIRADO -> Text(
+                    "Pedido entregado.",
                     color = JojoPaleta.TextoSecundario,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -357,9 +361,10 @@ private fun TarjetaComandaOperador(
 @Composable
 private fun PildoEstadoPedido(estado: EstadoPedido) {
     when (estado) {
-        EstadoPedido.RECIBIDO -> Pildo("● Recibido", JojoPaleta.InfoFondo, JojoPaleta.Info)
-        EstadoPedido.EN_PREPARACION -> Pildo("◷ En preparación", JojoPaleta.AvisoFondo, JojoPaleta.Aviso)
-        EstadoPedido.LISTO -> Pildo("✓ Listo para retiro", JojoPaleta.OkFondo, JojoPaleta.Ok)
+        EstadoPedido.RECIBIDO -> Pildo(" Recibido", JojoPaleta.InfoFondo, JojoPaleta.Info)
+        EstadoPedido.RETIRADO -> Pildo(" Retirado", JojoPaleta.Gris, JojoPaleta.TextoSecundario)
+        EstadoPedido.EN_PREPARACION -> Pildo(" En preparación", JojoPaleta.AvisoFondo, JojoPaleta.Aviso)
+        EstadoPedido.LISTO -> Pildo(" Listo para retiro", JojoPaleta.OkFondo, JojoPaleta.Ok)
     }
 }
 

@@ -50,8 +50,8 @@ fun OperadorLoginScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                BotonPrincipal(texto = "Ingresar al panel", onClick = viewModel::ingresar)
-                BotonSecundario(texto = "Volver al menú", onClick = onVolver)
+                BotonPrincipal(texto = "Ingresar al panel", onClick = viewModel::ingresar, cargando = s.cargando)
+                BotonSecundario(texto = "Volver", onClick = onVolver)
             }
         }
     ) { padding ->

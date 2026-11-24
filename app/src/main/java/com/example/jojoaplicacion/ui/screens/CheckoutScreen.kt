@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -148,8 +147,12 @@ fun CheckoutScreen(
                 }
 
                 // Resumen de pedido
-                ResumenPedido(lineas = lineas, total = total, onQuitar = cartViewModel::quitar)
-
+                ResumenPedido(
+                    lineas = lineas,
+                    total = total,
+                    tasaUsd = s.tasaUsd,
+                    onQuitar = cartViewModel::quitar
+                )
                 // Retiro y Pago
                 Text(
                     text = "Retiro y pago",
@@ -249,7 +252,12 @@ fun CheckoutScreen(
 }
 
 @Composable
-private fun ResumenPedido(lineas: List<LineaCarrito>, total: Int, onQuitar: (Int) -> Unit) {
+private fun ResumenPedido(
+    lineas: List<LineaCarrito>,
+    total: Int,
+    tasaUsd: Double?,
+    onQuitar: (Int) -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = JojoPaleta.Tarjeta),
         shape = RoundedCornerShape(20.dp),
@@ -327,6 +335,21 @@ private fun ResumenPedido(lineas: List<LineaCarrito>, total: Int, onQuitar: (Int
                     fontWeight = FontWeight.Bold,
                     color = JojoPaleta.Naranja
                 )
+            }
+
+            if (tasaUsd != null && total > 0) {
+                val totalUsd = String.format(java.util.Locale.US, "%.2f", total * tasaUsd)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = "Referencia internacional: USD $$totalUsd",
+                        fontSize = 12.sp,
+                        color = JojoPaleta.TextoSecundario
+                    )
+                }
             }
         }
     }

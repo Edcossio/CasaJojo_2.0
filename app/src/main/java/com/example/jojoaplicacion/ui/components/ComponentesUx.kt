@@ -128,6 +128,7 @@ fun coloresDeEstado(estado: EstadoPedido): Pair<Color, Color> = when (estado) {
     EstadoPedido.RECIBIDO -> JojoPaleta.Info to JojoPaleta.InfoFondo
     EstadoPedido.EN_PREPARACION -> JojoPaleta.Aviso to JojoPaleta.AvisoFondo
     EstadoPedido.LISTO -> JojoPaleta.Ok to JojoPaleta.OkFondo
+    EstadoPedido.RETIRADO -> JojoPaleta.TextoSecundario to JojoPaleta.Gris
 }
 
 @Composable
@@ -197,6 +198,7 @@ fun BannerPedidoActivo(
     val progreso by animateFloatAsState(
         targetValue = when (comanda.estadoPedido) {
             EstadoPedido.RECIBIDO -> 0.33f
+            EstadoPedido.RETIRADO -> 1f
             EstadoPedido.EN_PREPARACION -> 0.66f
             EstadoPedido.LISTO -> 1f
         },

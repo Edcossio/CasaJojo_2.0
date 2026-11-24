@@ -30,6 +30,10 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    fun descartar(idComanda: Long) {
+        NotificationManagerCompat.from(context).cancel(idComanda.toInt())
+    }
+
     @SuppressLint("MissingPermission") // se valida con areNotificationsEnabled() antes de notificar
     fun avisarCambioDeEstado(comanda: Comanda) {
         val (titulo, texto) = when (comanda.estadoPedido) {
@@ -38,7 +42,7 @@ class NotificationHelper(private val context: Context) {
                         "Ya lo estamos cocinando. Retiro a las ${comanda.horaRetiro}."
             EstadoPedido.LISTO ->
                 "¡Tu pedido #${comanda.idComanda} está listo!" to "Pasa a retirarlo al local."
-            EstadoPedido.RECIBIDO -> return
+            EstadoPedido.RECIBIDO, EstadoPedido.RETIRADO -> return
         }
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return // sin permiso o canal apagado: la app sigue funcionando

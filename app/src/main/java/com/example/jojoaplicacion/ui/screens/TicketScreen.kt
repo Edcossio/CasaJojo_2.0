@@ -170,6 +170,7 @@ private fun ContenidoTicket(
                 text = when (comanda.estadoPedido) {
                     EstadoPedido.RECIBIDO -> "Recibimos tu pedido. Puedes revisar tus indicaciones."
                     EstadoPedido.EN_PREPARACION -> "Estamos preparando tu almuerzo."
+                    EstadoPedido.RETIRADO -> "Pedido retirado. ¡Gracias por preferirnos!"
                     EstadoPedido.LISTO -> "¡Tu pedido está listo para retirar!"
                 },
                 color = JojoPaleta.Info,
@@ -177,6 +178,16 @@ private fun ContenidoTicket(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(16.dp)
             )
+        }
+
+        Text(
+            text = "Pago: ${comanda.estadoPago.etiqueta()} · ${comanda.metodoPago.etiqueta()}",
+            fontSize = 13.sp,
+            color = JojoPaleta.TextoSecundario
+        )
+
+        if (comanda.enCurso) {
+            TarjetaAvisos() // pide POST_NOTIFICATIONS en contexto, mientras hay algo que avisar
         }
 
         // Resumen

@@ -27,7 +27,10 @@ class NotificadorEstadoPedido(
                 }
                 lista.forEach { c ->
                     val previo = ultimos[c.idComanda]
-                    if (previo != null && previo != c.estadoPedido) helper.avisarCambioDeEstado(c)
+                    if (previo != null && previo != c.estadoPedido) {
+                        if (c.estadoPedido == EstadoPedido.RETIRADO) helper.descartar(c.idComanda)
+                        else helper.avisarCambioDeEstado(c)
+                    }
                     ultimos[c.idComanda] = c.estadoPedido
                 }
                 ultimos.keys.retainAll(lista.map { it.idComanda }.toSet())

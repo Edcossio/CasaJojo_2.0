@@ -55,6 +55,8 @@ data class Comanda(
     val actualizadaEn: Long,
     val items: List<ItemComanda>
 ) {
+    val enCurso: Boolean
+        get() = estadoPedido == EstadoPedido.RECIBIDO || estadoPedido == EstadoPedido.EN_PREPARACION
     val modificable: Boolean get() = estadoPedido == EstadoPedido.RECIBIDO
 }
 

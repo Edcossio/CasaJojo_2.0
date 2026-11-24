@@ -44,7 +44,7 @@ fun HomeScreen(
     onIrACheckout: () -> Unit,
     onIrAHistorial: () -> Unit,
     onIrAPedido: (Long) -> Unit,
-    onIrALoginOperador: () -> Unit
+    onIrAPersonal: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lineas by cartViewModel.lineas.collectAsState()
@@ -136,6 +136,7 @@ fun HomeScreen(
                     ) {
                         item {
                             // Cabecera
+<<<<<<< HEAD
                             Text(
                                 text = "LA CASA JOJO",
                                 color = JojoPaleta.Naranja,
@@ -143,6 +144,24 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.8.sp
                             )
+=======
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "LA CASA JOJO",
+                                    color = JojoPaleta.Naranja,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp
+                                )
+                                TextButton(onClick = onIrAPersonal, contentPadding = PaddingValues(0.dp)) {
+                                    Text("Acceso de personal", color = JojoPaleta.TextoSecundario, fontSize = 12.sp)
+                                }
+                            }
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = if (t == 0) "Tu almuerzo, a tu gusto" else "A la carta",
@@ -154,13 +173,6 @@ fun HomeScreen(
                                 text = if (t == 0) "Elige y retira · sin crear una cuenta" else "Postres, bebidas y acompañamientos individuales",
                                 fontSize = 14.sp,
                                 color = JojoPaleta.TextoSecundario
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "Acceso de personal ›",
-                                fontSize = 13.sp,
-                                color = JojoPaleta.TextoSecundario,
-                                modifier = Modifier.clickable { onIrALoginOperador() }
                             )
 
                             Spacer(Modifier.height(20.dp))

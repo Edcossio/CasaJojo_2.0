@@ -39,48 +39,53 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
+<<<<<<< HEAD
 /** Tokens de color unicos  */
+=======
+// Importamos el borde claro desde Color.kt ya que no está en el ColorScheme estándar
+import com.example.jojoaplicacion.ui.theme.JojoBorde
+
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 object JojoPaleta {
-    // Superficies
-    val Fondo = Color(0xFFFFF7F0)
-    val Tarjeta = Color(0xFFFFFFFF)
-    val Borde = Color(0xFFE8D8CA)
-    val BordeFuerte = Color(0xFF8C7365)
+    val Fondo = com.example.jojoaplicacion.ui.theme.JojoFondo
+    val Tarjeta = com.example.jojoaplicacion.ui.theme.JojoTarjeta
+    val Borde = com.example.jojoaplicacion.ui.theme.JojoBorde
+    val BordeFuerte = com.example.jojoaplicacion.ui.theme.JojoBordeFuerte
+    val Gris = com.example.jojoaplicacion.ui.theme.JojoGris
 
-    // Marca y semánticos
-    val Naranja = Color(0xFFB04408)
-    val Verde = Color(0xFF2E7D32)
+    val Naranja = com.example.jojoaplicacion.ui.theme.JojoNaranja
+    val Verde = com.example.jojoaplicacion.ui.theme.JojoVerde
     val VerdeTexto = Color(0xFF1E7A3E)
-    val Rojo = Color(0xFFB3261E)
-    val Gris = Color(0xFFE6D8CB)
+    val Rojo = com.example.jojoaplicacion.ui.theme.JojoRojo
 
-    // Texto
-    val TextoPrincipal = Color(0xFF2A1B14)
-    val TextoSecundario = Color(0xFF7A6A60)
+    val TextoPrincipal = com.example.jojoaplicacion.ui.theme.JojoTextoPrincipal
+    val TextoSecundario = com.example.jojoaplicacion.ui.theme.JojoTextoSecundario
 
-    // Pares fondo/texto para pildoras y banners
-    val InfoFondo = Color(0xFFE3EEF8)
-    val Info = Color(0xFF1F5B8F)
-    val AvisoFondo = Color(0xFFFFF0CC)
-    val Aviso = Color(0xFF8A5A00)
-    val OkFondo = Color(0xFFE4F3E7)
-    val Ok = Color(0xFF1E7A3E)
-    val ErrorFondo = Color(0xFFFDE8E6)
-    val Error = Color(0xFFB3261E)
-    val TealFondo = Color(0xFFE3F1EE)
-    val Teal = Color(0xFF0F6B5A)
+    val InfoFondo = com.example.jojoaplicacion.ui.theme.JojoInfoFondo
+    val Info = com.example.jojoaplicacion.ui.theme.JojoInfo
+    val AvisoFondo = com.example.jojoaplicacion.ui.theme.JojoAvisoFondo
+    val Aviso = com.example.jojoaplicacion.ui.theme.JojoAviso
+    val OkFondo = com.example.jojoaplicacion.ui.theme.JojoOkFondo
+    val Ok = com.example.jojoaplicacion.ui.theme.JojoOk
+    val ErrorFondo = com.example.jojoaplicacion.ui.theme.JojoErrorFondo
+    val Error = com.example.jojoaplicacion.ui.theme.JojoError
+    val TealFondo = com.example.jojoaplicacion.ui.theme.JojoTealFondo
+    val Teal = com.example.jojoaplicacion.ui.theme.JojoTeal
 }
+<<<<<<< HEAD
 
+=======
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 /** Colores comunes de OutlinedTextField  */
 @Composable
 fun coloresCampoJojo(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = JojoPaleta.TextoPrincipal,
-    unfocusedTextColor = JojoPaleta.TextoPrincipal,
-    focusedBorderColor = JojoPaleta.Naranja,
-    unfocusedBorderColor = JojoPaleta.BordeFuerte,
-    focusedLabelColor = JojoPaleta.Naranja,
-    unfocusedLabelColor = JojoPaleta.TextoSecundario,
-    cursorColor = JojoPaleta.Naranja
+    focusedTextColor = MaterialTheme.colorScheme.onBackground,
+    unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    cursorColor = MaterialTheme.colorScheme.primary
 )
 
 /** Botón principal con animación de presión */
@@ -101,10 +106,10 @@ fun BotonPrincipal(
         enabled = enabled && !cargando,
         interactionSource = interaccion,
         colors = ButtonDefaults.buttonColors(
-            containerColor = JojoPaleta.Naranja,
-            contentColor = Color.White,
-            disabledContainerColor = JojoPaleta.Gris,
-            disabledContentColor = JojoPaleta.TextoSecundario
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         shape = RoundedCornerShape(26.dp),
         modifier = modifier
@@ -113,7 +118,7 @@ fun BotonPrincipal(
             .scale(escala)
     ) {
         if (cargando) {
-            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
         } else {
             Text(texto, fontWeight = FontWeight.SemiBold)
         }
@@ -132,10 +137,10 @@ fun BotonSecundario(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.dp, if (enabled) JojoPaleta.BordeFuerte else JojoPaleta.Borde),
+        border = BorderStroke(1.dp, if (enabled) MaterialTheme.colorScheme.outline else JojoBorde),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = JojoPaleta.Naranja,
-            disabledContentColor = JojoPaleta.TextoSecundario
+            contentColor = MaterialTheme.colorScheme.primary,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -182,7 +187,7 @@ fun CampoFormulario(
             value = valor,
             onValueChange = onCambio,
             label = { Text(etiqueta) },
-            leadingIcon = { Icon(iconoInicial, contentDescription = null, tint = JojoPaleta.TextoSecundario) },
+            leadingIcon = { Icon(iconoInicial, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = iconoError,
             isError = error != null,
             singleLine = true,
@@ -196,4 +201,6 @@ fun CampoFormulario(
             modifier = Modifier.fillMaxWidth()
         )
     }
+
+
 }

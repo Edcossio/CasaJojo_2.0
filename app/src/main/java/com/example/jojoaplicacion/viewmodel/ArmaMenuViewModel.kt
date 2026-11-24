@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+
 data class ArmaMenuUiState(
     val proteina: Producto? = null,
     val menu: Menu? = null,

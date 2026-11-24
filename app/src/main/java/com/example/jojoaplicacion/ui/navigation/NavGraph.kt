@@ -1,22 +1,28 @@
 package com.example.jojoaplicacion.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.jojoaplicacion.ui.components.JojoPaleta
 import com.example.jojoaplicacion.ui.screens.*
 import com.example.jojoaplicacion.viewmodel.*
-
+import com.example.jojoaplicacion.ui.welcome.WelcomeScreen
 private const val RUTA_PEDIDOS = "operador/pedidos"
 private const val RUTA_STOCK = "operador/stock"
 private const val RUTA_COCINA = "operador/cocina"
 private const val RUTA_LOGIN = "login_operador"
 
+private const val RUTA_WELCOME = "welcome"
 private fun NavHostController.irATabOperador(ruta: String) {
     navigate(ruta) {
         popUpTo(RUTA_PEDIDOS) { inclusive = false }
@@ -38,7 +44,7 @@ private fun GuardiaOperador(
         LaunchedEffect(Unit) {
             if (navController.currentDestination?.route == ruta) {
                 navController.navigate(RUTA_LOGIN) {
-                    popUpTo("home") { inclusive = false }
+                    popUpTo(navController.graph.id) { inclusive = true } // login queda como única entrada
                     launchSingleTop = true
                 }
             }
@@ -56,19 +62,46 @@ fun AppNavGraph(
     ticketViewModel: TicketViewModel,
     operadorViewModel: OperadorViewModel,
     pedidoAbrir: Long?,
-    onPedidoAbierto: () -> Unit
+    onPedidoAbierto: () -> Unit,
+    inicioViewModel: InicioViewModel
 ) {
     val sesionActiva by operadorViewModel.sesionActiva.collectAsState()
+    val destino by inicioViewModel.destino.collectAsState()
 
+<<<<<<< HEAD
+=======
+    val inicio = destino
+    if (inicio == null) { // leyendo DataStore (milisegundos): pantalla del color de la app
+        Box(Modifier.fillMaxSize().background(JojoPaleta.Fondo))
+        return
+    }
+
+>>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
     // Toque en una notificacion abre el pedido.
     LaunchedEffect(pedidoAbrir) {
         if (pedidoAbrir != null) {
             navController.navigate("ticket/$pedidoAbrir") { launchSingleTop = true }
             onPedidoAbierto()
         }
+        val startDestination = when (inicio) {
+            DestinoInicial.WELCOME -> RUTA_WELCOME
+            DestinoInicial.CLIENTE -> "home"
+            DestinoInicial.OPERADOR_PEDIDOS -> RUTA_PEDIDOS
+            DestinoInicial.OPERADOR_LOGIN -> RUTA_LOGIN
+        }
     }
 
-    NavHost(navController = navController, startDestination = "home") {
+    val startDestination = RUTA_WELCOME
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable(RUTA_WELCOME) {
+            WelcomeScreen(
+                onNavegarCliente = {
+                    inicioViewModel.elegirCliente()
+                    navController.navigate("home") { popUpTo(RUTA_WELCOME) { inclusive = true } }
+                },
+                onNavegarOperador = { navController.navigate(RUTA_LOGIN) }
+            )
+        }
 
         composable("home") {
             HomeScreen(
@@ -79,7 +112,8 @@ fun AppNavGraph(
                 onIrACheckout = { navController.navigate("checkout") },
                 onIrAHistorial = { navController.navigate("historial") { launchSingleTop = true } },
                 onIrAPedido = { id -> navController.navigate("ticket/$id") },
-                onIrALoginOperador = { navController.navigate(RUTA_LOGIN) { launchSingleTop = true } }
+                onIrAPersonal = { navController.navigate(RUTA_LOGIN) { launchSingleTop = true } }
+
             )
         }
 
@@ -147,10 +181,19 @@ fun AppNavGraph(
                 viewModel = operadorViewModel,
                 onLoginExitoso = {
                     navController.navigate(RUTA_PEDIDOS) {
-                        popUpTo(RUTA_LOGIN) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 },
-                onVolver = { navController.popBackStack() }
+                onVolver = {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    } else { // arrancó directo en login (sesión expirada): vuelve a elegir rol
+                        inicioViewModel.olvidarModo()
+                        navController.navigate(RUTA_WELCOME) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                }
             )
         }
 
@@ -161,8 +204,10 @@ fun AppNavGraph(
                     onIrAStock = { navController.irATabOperador(RUTA_STOCK) },
                     onIrACocina = { navController.irATabOperador(RUTA_COCINA) },
                     onSalir = {
+                        navController.navigate(RUTA_WELCOME) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
                         operadorViewModel.salir()
-                        navController.navigate("home") { popUpTo("home") { inclusive = true } }
                     }
                 )
             }
