@@ -100,7 +100,7 @@ fun NavegacionCliente(
     }
 }
 
-/** Chip / Badge para representar estados del pedido */
+/** Chip para representar estados del pedido */
 @Composable
 fun ChipEstado(
     texto: String,

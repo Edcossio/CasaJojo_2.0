@@ -137,7 +137,7 @@ fun TarjetaMenuOperador(
     }
 }
 
-/** Crear (inicial = null) o editar un tipo de menú: precio + qué lleva. */
+/** Crear o editar un tipo de menú: precio + qué lleva. */
 @Composable
 fun DialogoMenu(
     inicial: Menu?,

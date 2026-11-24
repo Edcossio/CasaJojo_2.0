@@ -44,7 +44,7 @@ class CheckoutViewModel(
     private var token = UUID.randomUUID().toString()
 
     init {
-        // RF-06: autocompletado desde Room.
+        //autocompletado desde Room.
         viewModelScope.launch {
             perfilRepository.obtener()?.let { p ->
                 _estado.update {

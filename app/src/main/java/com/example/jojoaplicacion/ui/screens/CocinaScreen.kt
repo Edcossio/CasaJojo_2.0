@@ -30,7 +30,7 @@ import com.example.jojoaplicacion.viewmodel.OperadorViewModel
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
-/** Paleta oscura de alto contraste propia del Modo Cocina (wireframe V4). */
+/** Paleta oscura de alto contraste propia del Modo Cocina */
 private object CocinaPaleta {
     val Fondo = Color(0xFF151B19)
     val Tarjeta = Color(0xFF202B27)

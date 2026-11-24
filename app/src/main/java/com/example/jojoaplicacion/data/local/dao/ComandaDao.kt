@@ -10,7 +10,7 @@ import com.example.jojoaplicacion.data.local.entity.ComandaItemEntity
 import com.example.jojoaplicacion.data.local.entity.ConteoEstadoRow
 import kotlinx.coroutines.flow.Flow
 
-/** Los estados se pasan como String (.name del enum). El tiempo de actualización lo fija SQLite. */
+/** Los estados se pasan como String El tiempo de actualización lo fija SQLite. */
 @Dao
 abstract class ComandaDao {
 
@@ -32,7 +32,7 @@ abstract class ComandaDao {
     @Query("SELECT idComanda FROM comandas WHERE token = :token")
     abstract suspend fun idPorToken(token: String): Long?
 
-    // ---------- Lectura reactiva ----------
+    // ---------- Lectura ----------
 
     @Transaction
     @Query("SELECT * FROM comandas WHERE idComanda = :id")
@@ -42,7 +42,7 @@ abstract class ComandaDao {
     @Query("SELECT * FROM comandas ORDER BY creadaEn DESC")
     abstract fun observarHistorial(): Flow<List<ComandaConItems>>
 
-    /** Monitor del operador (RF-09): orden por hora de retiro + filtros opcionales. */
+    /** Monitor del operador  */
     @Transaction
     @Query(
         """
@@ -65,7 +65,7 @@ abstract class ComandaDao {
         totalMax: Int?
     ): Flow<List<ComandaConItems>>
 
-    /** Modo Cocina (RF-10). */
+    /** Modo Cocina  */
     @Transaction
     @Query("SELECT * FROM comandas WHERE estadoPedido IN (:estados) ORDER BY horaRetiro ASC, idComanda ASC")
     abstract fun observarPorEstados(estados: List<String>): Flow<List<ComandaConItems>>
@@ -87,7 +87,7 @@ abstract class ComandaDao {
     @Query("UPDATE comandas SET estadoPago = :estadoPago, actualizadaEn = (strftime('%s','now') * 1000) WHERE idComanda = :id")
     abstract suspend fun actualizarEstadoPago(id: Long, estadoPago: String): Int
 
-    // ---------- RF-12: solo modificable mientras esté RECIBIDO ('RECIBIDO' = EstadoPedido.RECIBIDO.name) ----------
+    // ---------- solo modificable mientras esté RECIBIDO ----------
 
     @Query(
         "UPDATE comandas SET total = :total, observaciones = :observaciones, " +

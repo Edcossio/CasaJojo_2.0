@@ -44,9 +44,7 @@ import com.example.jojoaplicacion.model.CategoriaProducto
 import com.example.jojoaplicacion.model.Menu
 
 /**
- * Navegación inferior del operador, solo texto como en el wireframe: Pedidos · Stock · Cocina.
- * `pendientes` se mantiene por compatibilidad con los call sites actuales (el conteo ahora vive en las tabs).
- */
+ * Navegación inferior del operador, solo texto como en el wireframe: Pedidos · Stock · Cocina.*/
 @Composable
 fun NavegacionOperador(
     seleccionado: Int,
@@ -95,7 +93,6 @@ private fun ItemNavOperador(
     }
 }
 
-/** Header de marca del wireframe: overline "LA CASA JOJO" + título grande + subtítulo opcional. */
 @Composable
 fun EncabezadoPantalla(
     titulo: String,
@@ -123,7 +120,6 @@ fun EncabezadoPantalla(
     }
 }
 
-/** Píldora de estado/aviso (azul = recibido, ámbar = preparación, verde = listo, rojo = alerta). */
 @Composable
 fun Pildo(texto: String, fondo: Color, color: Color, modifier: Modifier = Modifier) {
     Surface(color = fondo, shape = RoundedCornerShape(50), modifier = modifier) {
@@ -137,7 +133,6 @@ fun Pildo(texto: String, fondo: Color, color: Color, modifier: Modifier = Modifi
     }
 }
 
-/** Tabs tipo píldora del wireframe ("2 Recibidas | 1 Preparando | 1 Lista") con transición de color. */
 @Composable
 fun TabsSegmentadas(
     opciones: List<String>,
@@ -177,7 +172,7 @@ fun TabsSegmentadas(
     }
 }
 
-/** Tarjeta de producto para el panel de Stock con edición de disponibilidad y precio. */
+/** Tarjeta de producto para el panel de Stock */
 @Composable
 fun TarjetaStockOperador(
     producto: Producto,
@@ -400,7 +395,7 @@ fun TabsEstado(
     }
 }
 
-/** Chip de filtro (alcance de fecha): deja siempre visible qué período se está mirando. */
+/** Chip de filtro  deja siempre visible qué período se está mirando. */
 @Composable
 fun ChipFiltro(
     texto: String,

@@ -192,7 +192,7 @@ fun OperadorPedidosScreen(
         }
     }
 
-    // RF-13: doble verificación antes de consolidar el pago.
+    // doble verificación antes de consolidar el pago.
     pagoPendiente?.let { id ->
         Dialog(onDismissRequest = viewModel::cancelarPago) {
             Surface(shape = RoundedCornerShape(24.dp), color = JojoPaleta.Tarjeta) {

@@ -51,7 +51,7 @@ fun OperadorStockScreen(
     var menuAEditar by remember { mutableStateOf<Menu?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
 
-    // El resultado de cada acción se muestra como banner inline (wireframe "Cambio aplicado").
+    // El resultado de cada acción se muestra como banner inline.
     LaunchedEffect(Unit) { viewModel.mensajes.collect { aviso = it } }
 
     val grupos = listOf(

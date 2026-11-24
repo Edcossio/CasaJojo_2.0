@@ -32,7 +32,7 @@ interface PedidoRepository {
     suspend fun avanzarEstado(id: Long, desde: EstadoPedido): ResultadoOperacion
     suspend fun marcarPagado(id: Long): ResultadoOperacion
 
-    /** RF-12: solo funcionan mientras la comanda esté RECIBIDO. */
+    /** solo funcionan mientras la comanda esté RECIBIDO. */
     suspend fun editar(id: Long, items: List<ItemComanda>, observaciones: String?): ResultadoOperacion
     suspend fun cancelar(id: Long): ResultadoOperacion
 }
@@ -64,8 +64,8 @@ class PedidoRepositoryRoom(
         )
     }
 
-    /** Defensa en profundidad: la UI ya valida, pero el stock y los precios pueden cambiar mientras el cliente arma el pedido. */
-    /** Defensa en profundidad: la UI ya valida, pero stock, precios y composición del menú pueden cambiar mientras el cliente arma el pedido. */
+    /**la UI ya valida, pero el stock y los precios pueden cambiar mientras el cliente arma el pedido. */
+
     private suspend fun validar(nueva: NuevaComanda) {
         if (nueva.items.isEmpty()) throw PedidoInvalidoException("Tu pedido está vacío")
         for (item in nueva.items) {

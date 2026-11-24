@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.jojoaplicacion.model.CategoriaProducto
 
-/** `precio` = precio INDIVIDUAL (a la carta). El precio del combo vive en MenuEntity vía `menuId` (solo proteínas). */
+/** El precio del combo vive en MenuEntity via `menuId` (solo proteínas). */
 @Entity(tableName = "productos")
 data class ProductoEntity(
     @PrimaryKey val idProducto: Long,
