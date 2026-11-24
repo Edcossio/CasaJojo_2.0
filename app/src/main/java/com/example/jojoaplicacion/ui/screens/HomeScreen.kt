@@ -136,15 +136,6 @@ fun HomeScreen(
                     ) {
                         item {
                             // Cabecera
-<<<<<<< HEAD
-                            Text(
-                                text = "LA CASA JOJO",
-                                color = JojoPaleta.Naranja,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp
-                            )
-=======
                             Row(
                                 Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -161,7 +152,6 @@ fun HomeScreen(
                                     Text("Acceso de personal", color = JojoPaleta.TextoSecundario, fontSize = 12.sp)
                                 }
                             }
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = if (t == 0) "Tu almuerzo, a tu gusto" else "A la carta",

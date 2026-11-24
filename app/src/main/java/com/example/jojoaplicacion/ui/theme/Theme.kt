@@ -21,10 +21,6 @@ private val CasaJojoColorScheme = lightColorScheme(
     onSurfaceVariant = JojoTextoSecundario
 )
 
-<<<<<<< HEAD
-/** La identidad de la app */
-=======
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 @Composable
 fun CasaJojoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

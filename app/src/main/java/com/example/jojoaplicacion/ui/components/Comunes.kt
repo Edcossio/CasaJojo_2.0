@@ -39,13 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-<<<<<<< HEAD
-/** Tokens de color unicos  */
-=======
 // Importamos el borde claro desde Color.kt ya que no está en el ColorScheme estándar
 import com.example.jojoaplicacion.ui.theme.JojoBorde
 
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 object JojoPaleta {
     val Fondo = com.example.jojoaplicacion.ui.theme.JojoFondo
     val Tarjeta = com.example.jojoaplicacion.ui.theme.JojoTarjeta
@@ -72,10 +68,6 @@ object JojoPaleta {
     val TealFondo = com.example.jojoaplicacion.ui.theme.JojoTealFondo
     val Teal = com.example.jojoaplicacion.ui.theme.JojoTeal
 }
-<<<<<<< HEAD
-
-=======
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
 /** Colores comunes de OutlinedTextField  */
 @Composable
 fun coloresCampoJojo(): TextFieldColors = OutlinedTextFieldDefaults.colors(

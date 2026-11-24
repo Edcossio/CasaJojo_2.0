@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     // 10.0.2.2 = localhost del PC desde el emulador. En celu físico: IP LAN del PC.
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "http://192.168.100.5:8080/"
 
     fun crear(token: () -> String?, onNoAutorizado: () -> Unit): CasaJojoApi {
         val http = OkHttpClient.Builder()

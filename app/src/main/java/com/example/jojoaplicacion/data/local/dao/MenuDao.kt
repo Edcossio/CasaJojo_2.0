@@ -36,12 +36,9 @@ abstract class MenuDao {
     @Query("DELETE FROM menus WHERE idMenu = :id")
     abstract suspend fun borrar(id: Long): Int
 
-<<<<<<< HEAD
-=======
     @Query("DELETE FROM menus WHERE idMenu NOT IN (:ids)")
     abstract suspend fun borrarFueraDe(ids: List<Long>)
 
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
     /** Sin FK en SQLite (así que desvinculamos a mano dentro de la misma transacción.) */
     @Transaction
     open suspend fun eliminar(id: Long): Boolean {

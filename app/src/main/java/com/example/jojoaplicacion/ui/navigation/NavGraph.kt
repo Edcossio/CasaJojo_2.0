@@ -68,15 +68,12 @@ fun AppNavGraph(
     val sesionActiva by operadorViewModel.sesionActiva.collectAsState()
     val destino by inicioViewModel.destino.collectAsState()
 
-<<<<<<< HEAD
-=======
     val inicio = destino
     if (inicio == null) { // leyendo DataStore (milisegundos): pantalla del color de la app
         Box(Modifier.fillMaxSize().background(JojoPaleta.Fondo))
         return
     }
 
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
     // Toque en una notificacion abre el pedido.
     LaunchedEffect(pedidoAbrir) {
         if (pedidoAbrir != null) {

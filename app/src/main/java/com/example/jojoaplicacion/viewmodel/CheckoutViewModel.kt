@@ -47,10 +47,6 @@ class CheckoutViewModel(
     private var token = UUID.randomUUID().toString()
 
     init {
-<<<<<<< HEAD
-        //autocompletado desde Room.
-=======
->>>>>>> c479912 (feat(app): actualizar integracion backend, sesion, divisas, navegacion y vistas)
         viewModelScope.launch {
             perfilRepository.obtener()?.let { p ->
                 _estado.update {
