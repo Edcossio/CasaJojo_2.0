@@ -11,7 +11,16 @@ object RetrofitClient {
 
     fun crear(token: () -> String?, onNoAutorizado: () -> Unit): CasaJojoApi {
         val http = OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(token, onNoAutorizado))
+            .addInterceptor { chain ->
+                val request = chain.request()
+                android.util.Log.d("JOJO_NET", "Conectando a: ${request.url}")
+                try {
+                    chain.proceed(request)
+                } catch (e: Exception) {
+                    android.util.Log.e("JOJO_NET", "Fallo real de red: ${e.message}", e)
+                    throw e
+                }
+            }
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .build()
