@@ -58,6 +58,7 @@ class SesionRepository(
             return ResultadoLogin.Error("Esta cuenta no tiene acceso de operador")
         }
         prefs.guardarModo(ModoApp.OPERADOR)
+        prefs.guardarSesion(body.token, body.operador.rol)
         token = body.token
         _activa.value = true
         return ResultadoLogin.Exito

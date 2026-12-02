@@ -17,12 +17,13 @@ import com.example.jojoaplicacion.ui.components.JojoPaleta
 import com.example.jojoaplicacion.ui.screens.*
 import com.example.jojoaplicacion.viewmodel.*
 import com.example.jojoaplicacion.ui.welcome.WelcomeScreen
+
 private const val RUTA_PEDIDOS = "operador/pedidos"
 private const val RUTA_STOCK = "operador/stock"
 private const val RUTA_COCINA = "operador/cocina"
 private const val RUTA_LOGIN = "login_operador"
-
 private const val RUTA_WELCOME = "welcome"
+
 private fun NavHostController.irATabOperador(ruta: String) {
     navigate(ruta) {
         popUpTo(RUTA_PEDIDOS) { inclusive = false }
@@ -44,7 +45,7 @@ private fun GuardiaOperador(
         LaunchedEffect(Unit) {
             if (navController.currentDestination?.route == ruta) {
                 navController.navigate(RUTA_LOGIN) {
-                    popUpTo(navController.graph.id) { inclusive = true } // login queda como única entrada
+                    popUpTo(navController.graph.id) { inclusive = true }
                     launchSingleTop = true
                 }
             }
@@ -69,26 +70,26 @@ fun AppNavGraph(
     val destino by inicioViewModel.destino.collectAsState()
 
     val inicio = destino
-    if (inicio == null) { // leyendo DataStore (milisegundos): pantalla del color de la app
+    if (inicio == null) {
         Box(Modifier.fillMaxSize().background(JojoPaleta.Fondo))
         return
     }
 
-    // Toque en una notificacion abre el pedido.
+    // Toque en una notificación abre el pedido.
     LaunchedEffect(pedidoAbrir) {
         if (pedidoAbrir != null) {
             navController.navigate("ticket/$pedidoAbrir") { launchSingleTop = true }
             onPedidoAbierto()
         }
-        val startDestination = when (inicio) {
-            DestinoInicial.WELCOME -> RUTA_WELCOME
-            DestinoInicial.CLIENTE -> "home"
-            DestinoInicial.OPERADOR_PEDIDOS -> RUTA_PEDIDOS
-            DestinoInicial.OPERADOR_LOGIN -> RUTA_LOGIN
-        }
     }
 
-    val startDestination = RUTA_WELCOME
+    val startDestination = when (inicio) {
+        DestinoInicial.WELCOME -> RUTA_WELCOME
+        DestinoInicial.CLIENTE -> "home"
+        DestinoInicial.OPERADOR_PEDIDOS -> RUTA_PEDIDOS
+        DestinoInicial.OPERADOR_LOGIN -> RUTA_LOGIN
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
         composable(RUTA_WELCOME) {
             WelcomeScreen(
@@ -110,7 +111,6 @@ fun AppNavGraph(
                 onIrAHistorial = { navController.navigate("historial") { launchSingleTop = true } },
                 onIrAPedido = { id -> navController.navigate("ticket/$id") },
                 onIrAPersonal = { navController.navigate(RUTA_LOGIN) { launchSingleTop = true } }
-
             )
         }
 
@@ -184,7 +184,7 @@ fun AppNavGraph(
                 onVolver = {
                     if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
-                    } else { // arrancó directo en login (sesión expirada): vuelve a elegir rol
+                    } else {
                         inicioViewModel.olvidarModo()
                         navController.navigate(RUTA_WELCOME) {
                             popUpTo(navController.graph.id) { inclusive = true }
