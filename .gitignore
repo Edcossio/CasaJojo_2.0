@@ -46,4 +46,4 @@ Thumbs.db
 # Keystore y Seguridad (NUNCA subir claves o contraseñas)
 *.jks
 *.keystore
-keystore.properties
+keystore.properties*.jks
