@@ -46,7 +46,7 @@ La aplicación Android está desarrollada en Kotlin y Jetpack Compose. Se organi
 
 ## 4. Capturas de pantalla de la aplicación
 
-Las capturas muestran la app en Android. El ticket y la comanda de Cocina corresponden a pedidos de ensayo.
+Las capturas muestran la app en Android. El ticket corresponde a un pedido de ensayo.
 
 ### 4.1 Catálogo y armado del menú
 
@@ -64,13 +64,11 @@ El cliente puede comprar productos por separado o armar un menú con los agregad
 
 El checkout reúne el resumen, la hora de retiro, el pago y los datos de contacto. Una vez confirmado el pedido, el cliente recibe su ticket y puede volver a abrirlo desde **Mis pedidos**.
 
-### 4.3 Panel del operador y Cocina
+### 4.3 Panel del operador
 
-| Panel operador | Monitor de cocina |
-| :---: | :---: |
-| <img src="docs/capturas/07-panel-operador.png" width="220" alt="Panel operador con filtros por estado y fecha, y acceso a Stock y Cocina"> | <img src="docs/capturas/08-monitor-de-cocina.png" width="220" alt="Modo Cocina con una comanda de ensayo en preparación, hora de retiro e indicaciones"> |
+<img src="docs/capturas/07-panel-operador.png" width="220" alt="Panel operador con filtros por estado y fecha, y acceso a Stock y Cocina">
 
-El panel permite filtrar los pedidos y acceder a Stock y Cocina. El monitor de cocina muestra la hora de retiro, los productos y las indicaciones, y permite marcar una comanda como lista.
+El panel permite filtrar los pedidos y acceder a Stock y Cocina.
 
 ---
 
@@ -143,7 +141,7 @@ flowchart TD
     orders -->|"Cerrar sesión"| welcome
 ```
 
-El personal inicia sesión desde la bienvenida o desde el catálogo. Una vez dentro, la app usa el JWT de la sesión para consultar las rutas protegidas. **Salir** en Cocina vuelve al panel de pedidos. Desde ese panel se puede cerrar la sesión.
+El personal inicia sesión desde la bienvenida o desde el catálogo. Una vez dentro, la app usa el JWT de la sesión para consultar las rutas protegidas. En Cocina se puede consultar la hora de retiro, los productos y las indicaciones, y marcar una comanda como lista. **Salir** en Cocina vuelve al panel de pedidos. Desde ese panel se puede cerrar la sesión.
 
 ---
 
@@ -184,7 +182,7 @@ Rutas relevantes dentro del módulo `app/src/main/java/com/example/jojoaplicacio
 
 ## 9. Evidencias y material complementario
 
-- Ocho capturas de la aplicación en `docs/capturas/`.
+- Siete capturas de la aplicación en `docs/capturas/`.
 - Diagrama de arquitectura y flujos del cliente y del personal en Mermaid.
 - APK firmado en `apk_firmada/casaJojo.apk`.
 
